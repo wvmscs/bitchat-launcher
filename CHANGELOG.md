@@ -7,6 +7,8 @@
   release: one macOS package, one Linux archive (aarch64 and x86_64), one Windows script,
   `scenarios.md` and a clear-signed `SHA256SUMS`.
 
+- CI and REUSE workflows: started by hand only (`workflow_dispatch`).
+
 ### Added
 - `signing-key.asc`: the public GPG key that signs the releases.
 

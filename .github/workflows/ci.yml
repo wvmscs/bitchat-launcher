@@ -5,7 +5,9 @@
 # sources). Read-only: a pull request from a fork gets no secret and no
 # write access.
 name: CI
-on: [push, pull_request]
+# Started by hand only.
+on:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

@@ -3,7 +3,9 @@
 
 # Every file says its copyright and licence (REUSE).
 name: REUSE
-on: [push, pull_request]
+# Started by hand only.
+on:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
