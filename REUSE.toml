@@ -2,7 +2,7 @@ version = 1
 
 # Files that cannot carry a header (REUSE); every other file has its own.
 [[annotations]]
-path = ["**/*.md", "Cargo.lock"]
+path = ["**/*.md", "Cargo.lock", "signing-key.asc"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 William VITAL, FR (wvmscs)"
 SPDX-License-Identifier = "GPL-3.0-or-later"

@@ -21,49 +21,37 @@ and change them).
 ### Binaries
 
 Each release on the [releases page](https://github.com/wvmscs/bitchat-launcher/releases)
-(tags `bitchat-web-YYYY.MM.DD`) holds the three tools built together: `bitchat-launcher`,
+(tags `nodus-map-YYYY.MM.DD`) holds the three tools built together: `bitchat-launcher`,
 `bitchat-console` (with Tor inside, Arti), `bitchat-geohash`, plus `bitchat-history` (the
 console's message history) and the manual. Its `VERSIONS` file gives the version of each.
+The file names carry no version: the links below always give the latest release.
 
 | System | File |
 |---|---|
-| macOS, Apple silicon | `bitchat-web-<version>-macos-arm64.pkg` (or `.tar.gz`) |
-| macOS, Intel | `bitchat-web-<version>-macos-amd64.pkg` (or `.tar.gz`) |
-| Linux x86-64 | `bitchat-web-<version>-linux-amd64.tar.gz` |
-| Linux arm64 (Raspberry Pi OS 64-bit…) | `bitchat-web-<version>-linux-arm64.tar.gz` |
-| Docker, linux/amd64 and linux/arm64 | `ghcr.io/wvmscs/bitchat-web` |
+| macOS (Apple silicon and Intel) | `nodus-map-macos.pkg` |
+| Linux x86-64 and arm64 (Raspberry Pi OS 64-bit…) | `nodus-map-linux.tar.gz` |
+| Windows 10 and 11 | `nodus-map-windows.ps1` |
+| Docker, linux/amd64 and linux/arm64 | `ghcr.io/wvmscs/nodus-map` |
 
-The macOS binaries are signed with a Developer ID and notarized by Apple; every file is
-signed with GPG ([check them](#check-the-files)). The Linux binaries are static: nothing
-else to install. There is no 32-bit build (`uname -m` must say `arm64`, `aarch64` or
-`x86_64`).
-
-The latest version, for the commands below:
+The macOS binaries are universal, signed with a Developer ID and notarized by Apple. The
+checksums of a release are GPG-signed ([check them](#check-the-files)). The Linux binaries
+are static: nothing else to install. There is no 32-bit build (`uname -m` must say `arm64`,
+`aarch64` or `x86_64`).
 
 ```sh
-VER=$(curl -s https://api.github.com/repos/wvmscs/bitchat-launcher/releases/latest |
-      sed -n 's/.*"tag_name": *"bitchat-web-\([^"]*\)".*/v\1/p')
-URL=https://github.com/wvmscs/bitchat-launcher/releases/download/bitchat-web-${VER#v}
-echo "$VER"
+URL=https://github.com/wvmscs/bitchat-launcher/releases/latest/download
 ```
 
-#### macOS (arm64, amd64)
+#### macOS
 
 The package installs into `/usr/local/bin` and `/usr/local/share/man`:
 
 ```sh
-ARCH=$(uname -m | sed 's/x86_64/amd64/')           # arm64 or amd64
-curl -LO "$URL/bitchat-web-$VER-macos-$ARCH.pkg"
-sudo installer -pkg "bitchat-web-$VER-macos-$ARCH.pkg" -target /
+curl -LO "$URL/nodus-map-macos.pkg"
+sudo installer -pkg nodus-map-macos.pkg -target /
 ```
 
-(or open the `.pkg` in the Finder). Without administrator rights, the archive instead:
-
-```sh
-curl -LO "$URL/bitchat-web-$VER-macos-$ARCH.tar.gz"
-tar xzf "bitchat-web-$VER-macos-$ARCH.tar.gz"
-PREFIX=~/.local sh "bitchat-web-$VER-macos-$ARCH/install.sh"   # then ~/.local/bin in $PATH
-```
+(or open the `.pkg` in the Finder).
 
 Then, once:
 
@@ -74,11 +62,12 @@ brew install tor && brew services start tor   # optional: else Arti, inside the 
 
 #### Linux (amd64, arm64)
 
+The archive holds both architectures; `install.sh` takes the machine's:
+
 ```sh
-ARCH=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')   # amd64 or arm64
-curl -LO "$URL/bitchat-web-$VER-linux-$ARCH.tar.gz"
-tar xzf "bitchat-web-$VER-linux-$ARCH.tar.gz"
-sudo sh "bitchat-web-$VER-linux-$ARCH/install.sh"            # or PREFIX=~/.local sh …
+curl -LO "$URL/nodus-map-linux.tar.gz"
+tar xzf nodus-map-linux.tar.gz
+sudo sh nodus-map-linux/install.sh                           # or PREFIX=~/.local sh …
 ```
 
 Then, once (Debian, Ubuntu, Raspberry Pi OS):
@@ -99,37 +88,37 @@ One image for both architectures; Docker takes the right one. It starts the laun
 HTTP (`--http`, no mkcert inside), Tor by Arti, its data in the volume `/data`:
 
 ```sh
-docker pull ghcr.io/wvmscs/bitchat-web:latest
-docker run --rm -it --network host -v bitchat:/data ghcr.io/wvmscs/bitchat-web u09tv --port 8080
+docker pull ghcr.io/wvmscs/nodus-map:latest
+docker run --rm -it --network host -v bitchat:/data ghcr.io/wvmscs/nodus-map u09tv --port 8080
 ```
 
 The page is on the host's loopback: `http://localhost:8080/` there, or through an SSH tunnel
 as above. `--network host` is needed because the page listens on the loopback only; on
 Docker Desktop (macOS, Windows), turn on host networking first (*Settings → Resources →
-Network*), or use the native binaries. Tagged versions: `ghcr.io/wvmscs/bitchat-web:<version>`
+Network*), or use the native binaries. Tagged versions: `ghcr.io/wvmscs/nodus-map:<version>`
 without the `v` (`2026.10.29`).
 
 #### Check the files
 
-`SHA256SUMS` lists every file of a release; it and each file have a GPG signature (`.asc`),
-by the key `signing-key.asc` of the release, fingerprint
+`SHA256SUMS` lists every file of a release and is GPG clear-signed by the key
+[`signing-key.asc`](signing-key.asc) of this repository, fingerprint
 `9934 918F AC07 7C3D 02BF FF1D 4053 54B4 8708 C96F`:
 
 ```sh
-curl -LO "$URL/SHA256SUMS" -LO "$URL/SHA256SUMS.asc" -LO "$URL/signing-key.asc"
-gpg --import signing-key.asc
-gpg --verify SHA256SUMS.asc SHA256SUMS
-shasum -a 256 -c --ignore-missing SHA256SUMS                 # sha256sum on Linux
+curl -LO "$URL/SHA256SUMS"
+curl -L https://raw.githubusercontent.com/wvmscs/bitchat-launcher/main/signing-key.asc | gpg --import
+gpg --verify SHA256SUMS
+shasum -a 256 -c --ignore-missing SHA256SUMS   # sha256sum on Linux; it warns about the signature lines
 ```
 
-On macOS, `spctl -a -vv -t install bitchat-web-$VER-macos-$ARCH.pkg` must say
+On macOS, `spctl -a -vv -t install nodus-map-macos.pkg` must say
 `source=Notarized Developer ID`.
 
 #### Uninstall
 
 Remove `bitchat-launcher`, `bitchat-console`, `bitchat-geohash` and `bitchat-history` from the
 `bin` directory, and `bitchat-launcher.1` from `share/man/man1` (after the `.pkg`, also
-`sudo pkgutil --forget fr.wvital.bitchat-web`). Your data stays in `~/.bitchat-console` and
+`sudo pkgutil --forget fr.wvital.nodus-map`). Your data stays in `~/.bitchat-console` and
 `~/.bitchat-launcher` (Docker: the volume `bitchat`).
 
 ### Development environment

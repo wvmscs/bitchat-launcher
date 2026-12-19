@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+- README: the binaries are published as nodus-map (tags `nodus-map-*`), five files per
+  release: one macOS package, one Linux archive (aarch64 and x86_64), one Windows script,
+  `scenarios.md` and a clear-signed `SHA256SUMS`.
+- CI and REUSE workflows: started by hand only (`workflow_dispatch`).
+
+### Added
+- `signing-key.asc`: the public GPG key that signs the releases.
+
 ## [0.1.2] - 2026-10-30
 
 ### Fixed
